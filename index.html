@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人主页 | 日历集成</title>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --accent-color: #ff7e5f;
+            --light-color: #f5f7fa;
+            --dark-color: #2c3e50;
+            --text-color: #333;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 导航栏样式 */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--accent-color);
+        }
+        
+        /* 主要内容区域 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        /* 个人信息卡片 */
+        .profile-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        
+        .profile-img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 1rem;
+            border: 4px solid var(--secondary-color);
+        }
+        
+        .profile-name {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+        
+        .profile-title {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .profile-bio {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .social-links a {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            transition: color 0.3s;
+        }
+        
+        .social-links a:hover {
+            color: var(--accent-color);
+        }
+        
+        .contact-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        .contact-btn:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        /* 日历区域 */
+        .calendar-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .calendar-title {
+            font-size: 1.3rem;
+            color: var(--dark-color);
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .calendar-nav button {
+            background: var(--light-color);
+            border: none;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .calendar-nav button:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            font-weight: bold;
+            padding: 0.5rem;
+            background: var(--light-color);
+            border-radius: 4px;
+        }
+        
+        .calendar-day {
+            height: 80px;
+            border: 1px solid #eee;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .calendar-day:hover {
+            background: #f0f5ff;
+        }
+        
+        .calendar-day.empty {
+            background: #f9f9f9;
+            cursor: default;
+        }
+        
+        .calendar-day.today {
+            background: #e6f7ff;
+            border: 1px solid var(--primary-color);
+        }
+        
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+        
+        .event {
+            font-size: 0.7rem;
+            background: var(--accent-color);
+            color: white;
+            padding: 2px 4px;
+            border-radius: 3px;
+            margin-bottom: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        /* 任务列表 */
+        .tasks-section {
+            margin-top: 2rem;
+        }
+        
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .task-list {
+            list-style: none;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-checkbox {
+            margin-right: 0.8rem;
+        }
+        
+        .task-text {
+            flex-grow: 1;
+        }
+        
+        .task-date {
+            color: #777;
+            font-size: 0.8rem;
+        }
+        
+        /* 页脚 */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">个人主页</div>
+                <ul class="nav-links">
+                    <li><a href="#home">首页</a></li>
+                    <li><a href="#about">关于</a></li>
+                    <li><a href="#portfolio">作品集</a></li>
+                    <li><a href="#blog">博客</a></li>
+                    <li><a href="#contact">联系</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="main-content">
+            <!-- 个人信息区域 -->
+            <div class="profile-card">
+                <img src="https://via.placeholder.com/150" alt="个人头像" class="profile-img">
+                <h1 class="profile-name">张明</h1>
+                <p class="profile-title">前端开发工程师</p>
+                <p class="profile-bio">热爱编程，专注于前端技术。喜欢探索新技术，享受创造优秀用户体验的过程。目前专注于React和Vue.js开发。</p>
+                
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-weibo"></i></a>
+                </div>
+                
+                <button class="contact-btn">联系我</button>
+            </div>
+            
+            <!-- 日历区域 -->
+            <div class="calendar-section">
+                <div class="calendar-header">
+                    <h2 class="calendar-title">2023年10月</h2>
+                    <div class="calendar-nav">
+                        <button id="prev-month">&lt;</button>
+                        <button id="today">今天</button>
+                        <button id="next-month">&gt;</button>
+                    </div>
+                </div>
+                
+                <div class="calendar-grid">
+                    <!-- 星期标题 -->
+                    <div class="calendar-day-header">日</div>
+                    <div class="calendar-day-header">一</div>
+                    <div class="calendar-day-header">二</div>
+                    <div class="calendar-day-header">三</div>
+                    <div class="calendar-day-header">四</div>
+                    <div class="calendar-day-header">五</div>
+                    <div class="calendar-day-header">六</div>
+                    
+                    <!-- 日历日期将通过JavaScript生成 -->
+                </div>
+                
+                <div class="tasks-section">
+                    <div class="tasks-header">
+                        <h3>今日任务</h3>
+                        <span>2023年10月15日</span>
+                    </div>
+                    
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" class="task-checkbox">
+                            <span class="task-text">完成项目原型设计</span>
+                            <span class="task-date">10:00 AM</span>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" class="task-checkbox">
+                            <span class="task-text">团队会议</span>
+                            <span class="task-date">14:00 PM</span>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" class="task-checkbox">
+                            <span class="task-text">学习新框架</span>
+                            <span class="task-date">16:30 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 个人主页. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 日历功能实现
+        document.addEventListener('DOMContentLoaded', function() {
+            const calendarGrid = document.querySelector('.calendar-grid');
+            const calendarTitle = document.querySelector('.calendar-title');
+            const prevMonthBtn = document.getElementById('prev-month');
+            const nextMonthBtn = document.getElementById('next-month');
+            const todayBtn = document.getElementById('today');
+            
+            let currentDate = new Date();
+            let currentYear = currentDate.getFullYear();
+            let currentMonth = currentDate.getMonth();
+            
+            // 渲染日历
+            function renderCalendar(year, month) {
+                // 清空日历
+                calendarGrid.innerHTML = '';
+                
+                // 添加星期标题
+                const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                weekdays.forEach(day => {
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'calendar-day-header';
+                    dayElement.textContent = day;
+                    calendarGrid.appendChild(dayElement);
+                });
+                
+                // 设置日历标题
+                calendarTitle.textContent = `${year}年${month + 1}月`;
+                
+                // 获取当月第一天和最后一天
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                
+                // 获取第一天是星期几 (0-6, 0是星期日)
+                const firstDayIndex = firstDay.getDay();
+                
+                // 获取最后一天的日期
+                const lastDate = lastDay.getDate();
+                
+                // 获取上个月的最后一天
+                const prevLastDay = new Date(year, month, 0);
+                const prevLastDate = prevLastDay.getDate();
+                
+                // 获取下个月的第一天
+                const nextDays = 7 - lastDay.getDay() - 1;
+                
+                // 添加上个月的日期
+                for (let i = firstDayIndex; i > 0; i--) {
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'calendar-day empty';
+                    dayElement.textContent = prevLastDate - i + 1;
+                    calendarGrid.appendChild(dayElement);
+                }
+                
+                // 添加当月的日期
+                const today = new Date();
+                for (let i = 1; i <= lastDate; i++) {
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'calendar-day';
+                    
+                    // 检查是否是今天
+                    if (i === today.getDate() && 
+                        month === today.getMonth() && 
+                        year === today.getFullYear()) {
+                        dayElement.classList.add('today');
+                    }
+                    
+                    const dayNumber = document.createElement('div');
+                    dayNumber.className = 'day-number';
+                    dayNumber.textContent = i;
+                    dayElement.appendChild(dayNumber);
+                    
+                    // 添加示例事件
+                    if (i === 15) {
+                        const event = document.createElement('div');
+                        event.className = 'event';
+                        event.textContent = '团队会议';
+                        dayElement.appendChild(event);
+                    }
+                    
+                    if (i === 20) {
+                        const event = document.createElement('div');
+                        event.className = 'event';
+                        event.textContent = '项目截止';
+                        dayElement.appendChild(event);
+                    }
+                    
+                    calendarGrid.appendChild(dayElement);
+                }
+                
+                // 添加下个月的日期
+                for (let i = 1; i <= nextDays; i++) {
+                    const dayElement = document.createElement('div');
+                    dayElement.className = 'calendar-day empty';
+                    dayElement.textContent = i;
+                    calendarGrid.appendChild(dayElement);
+                }
+            }
+            
+            // 初始化日历
+            renderCalendar(currentYear, currentMonth);
+            
+            // 上个月按钮事件
+            prevMonthBtn.addEventListener('click', function() {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                renderCalendar(currentYear, currentMonth);
+            });
+            
+            // 下个月按钮事件
+            nextMonthBtn.addEventListener('click', function() {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                renderCalendar(currentYear, currentMonth);
+            });
+            
+            // 今天按钮事件
+            todayBtn.addEventListener('click', function() {
+                currentDate = new Date();
+                currentYear = currentDate.getFullYear();
+                currentMonth = currentDate.getMonth();
+                renderCalendar(currentYear, currentMonth);
+            });
+        });
+    </script>
+</body>
+</html>
